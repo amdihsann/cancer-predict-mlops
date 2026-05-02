@@ -7,7 +7,7 @@ st.set_page_config(page_title="Predict breast cancer", page_icon="🔬", layout=
 
 @st.cache_resource
 def load_model_and_features():
-    model_path = os.path.join('models', 'logreg_cancer.joblib')
+    model_path = os.path.join('models', 'ranforest.joblib')
     features_path = os.path.join('models', 'fitur_model.joblib')
     
     pipeline = joblib.load(model_path)
