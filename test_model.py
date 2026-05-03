@@ -1,28 +1,45 @@
-import os
 import joblib
 import pandas as pd
+import json
+import os
 
-# 1. Tes Ketersediaan File (Mencegah error 'File Not Found')
-def test_file_ketersediaan():
-    assert os.path.exists('models/logreg_cancer.joblib'), "warning: File model utama hilang!"
-    assert os.path.exists('models/fitur_model.joblib'), "warning: File daftar fitur hilang!"
+from sklearn.metrics import f1_score
+from config import ACTIVE_MODEL_PATH
 
-# 2. Tes Integritas Inferensi (Mencegah input/output mismatch)
-def test_prediksi_model():
-    # Load model
-    pipeline = joblib.load('models/logreg_cancer.joblib')
-    features = joblib.load('models/fitur_model.joblib')
-    
-    # Buat data dummy (1 baris pasien dengan angka 0 di semua fiturnya)
-    dummy_data = {feat: [0.0] for feat in features}
-    df_dummy = pd.DataFrame(dummy_data)
-    
-    # Lakukan prediksi
-    prediksi = pipeline.predict(df_dummy)
-    
-    # Validasi output secara matematis
-    assert len(prediksi) == 1, "Format output salah: Model harus merespons dengan 1 nilai."
-    assert prediksi[0] in [0, 1], "Logika fatal: Output harus bernilai 0 (Malignant) atau 1 (Benign)."
 
-# Catatan untuk presentasi: Jika nanti diganti ke Random Forest, 
-# cukup ubah nama file .joblib di atas.
+def test_champion_vs_challenger():
+    with open('metrics.json', 'r') as f:
+        metrics = json.load(f)
+    skor_champion = metrics['champion_f1_score']
+    
+    assert os.path.exists(ACTIVE_MODEL_PATH), f"🚨 File {ACTIVE_MODEL_PATH} tidak ditemukan!"
+
+    pipeline = joblib.load(ACTIVE_MODEL_PATH)
+    
+    df_test = pd.read_csv('data/test_data.csv')
+    X_test = df_test.drop('target', axis=1)
+    y_true = df_test['target']
+    
+    y_pred = pipeline.predict(X_test)
+    skor_challenger = f1_score(y_true, y_pred, average='macro')
+    
+    print(f"\n🏆 Skor Champion Lama : {skor_champion:.4f}")
+    print(f"⚔️ Skor Challenger Baru: {skor_challenger:.4f}")
+    
+    assert skor_challenger >= skor_champion, (
+        f"🚨 DEPLOYMENT DIBATALKAN! "
+        f"Model baru ({skor_challenger:.4f}) lebih buruk dari model lama ({skor_champion:.4f})."
+    )
+    
+    metrics['champion_f1_score'] = skor_challenger
+    with open('metrics.json', 'w') as f:
+        json.dump(metrics, f, indent=4)
+    
+    print("Challenger Menang! Skor baru berhasil disimpan.")
+
+def test_output_consistency():
+    pipeline = joblib.load(ACTIVE_MODEL_PATH)
+    sample_data = pd.read_csv('data/test_data.csv').iloc[[0]].drop('target', axis=1)
+    prediction = pipeline.predict(sample_data)
+    
+    assert prediction[0] in [0, 1], "🚨 Output model bukan 0 atau 1!"

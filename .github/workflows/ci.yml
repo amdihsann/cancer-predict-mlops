@@ -8,6 +8,9 @@ jobs:
   test-in-cloud:
     runs-on: ubuntu-latest 
 
+    permissions:
+      contents: write
+
     steps:
     - name: Mengambil Kode dari Repository
       uses: actions/checkout@v3
@@ -23,6 +26,15 @@ jobs:
         pip install -r requirements.txt
         pip install pytest
 
-    - name: 🔬 Menjalankan Sanity Check MLOps
+    - name: 🔬 Menjalankan Champion vs Challenger
       run: |
-        pytest test_model.py
+        pytest test_model.py -v -s
+          
+    - name: 💾 Commit Skor Baru (Jika Menang)
+      run: |
+        git config --local user.email "github-actions[bot]@users.noreply.github.com"
+        git config --local user.name "github-actions[bot]"
+        git add metrics.json
+        
+        git commit -m "chore: update champion metrics [skip ci]" || echo "Tidak ada perubahan skor"
+        git push

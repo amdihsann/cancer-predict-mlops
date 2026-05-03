@@ -2,16 +2,14 @@ import streamlit as st
 import pandas as pd
 import joblib
 import os
+from config import ACTIVE_MODEL_PATH, FEATURE_MODEL_PATH
 
 st.set_page_config(page_title="Predict breast cancer", page_icon="🔬", layout="centered")
 
 @st.cache_resource
 def load_model_and_features():
-    model_path = os.path.join('models', 'ranforest.joblib')
-    features_path = os.path.join('models', 'fitur_model.joblib')
-    
-    pipeline = joblib.load(model_path)
-    features = joblib.load(features_path)
+    pipeline = joblib.load(ACTIVE_MODEL_PATH)
+    features = joblib.load(FEATURE_MODEL_PATH)
     return pipeline, features
 
 try:
