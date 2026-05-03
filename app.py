@@ -22,7 +22,7 @@ st.title("🔬 Sistem Cerdas Deteksi Tumor")
 st.markdown("Sistem ini memprediksi apakah tumor bersifat **Malignant (Ganas)** atau **Benign (Jinak)** berdasarkan data klinis hasil lab.")
 st.divider()
 
-st.success("Engine Machine Learning (Logistic Regression) berhasil dimuat dan siap melayani inferensi.")
+st.success(f"Engine Machine Learning {ACTIVE_MODEL_PATH} berhasil dimuat dan siap melayani inferensi.")
 
 st.subheader("📋 Input Data Medis")
 st.markdown("Silakan masukkan nilai parameter sel tumor yang dianalisis:")
