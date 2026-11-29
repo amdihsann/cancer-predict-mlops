@@ -1,6 +1,6 @@
 # Breast Cancer Classification & Automated Model CI Gate
 
-An end-to-end Machine Learning classification system for breast tumor diagnosis (**Malignant** vs. **Benign**) paired with an automated **Continuous Integration (CI) Model Quality Gate** powered by GitHub Actions and Pytest.
+Machine Learning classification system for breast tumor diagnosis (**Malignant** vs. **Benign**) paired with an automated **Continuous Integration (CI) Model Quality Gate** powered by GitHub Actions and Pytest.
 
 Rather than implementing a complex, full-scale MLOps infrastructure, this project focuses specifically on **practical ML Engineering fundamentals** and **CI-driven model governance**, ensuring that any candidate model pushed to the repository must demonstrably outperform the current production champion before being accepted.
 
